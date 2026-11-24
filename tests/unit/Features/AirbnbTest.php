@@ -12,7 +12,6 @@ use Matecat\SubFiltering\Filters\RubyOnRailsI18n;
 use Matecat\SubFiltering\Filters\SmartCounts;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\BasicFeatureStruct;
-use Model\FeaturesBase\Hook\Event\Filter\AnalysisBeforeMTGetContributionEvent;
 use Model\FeaturesBase\Hook\Event\Filter\AppendFieldToAnalysisObjectEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CharacterLengthCountEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagMismatchEvent;
@@ -28,7 +27,6 @@ use Model\Segments\SegmentStruct;
 use PHPUnit\Framework\Attributes\Test;
 use stdClass;
 use Utils\Contribution\SetContributionRequest;
-use Utils\Engines\MMT;
 use Utils\LQA\QA;
 
 class AirbnbTest extends AbstractTest
@@ -204,44 +202,6 @@ class AirbnbTest extends AbstractTest
         $this->airbnb->characterLengthCount($event);
 
         self::assertSame(42, $event->getFilterable());
-    }
-
-    // ---------------------------------------------------------------
-    // analysisBeforeMTGetContribution
-    // ---------------------------------------------------------------
-
-    #[Test]
-    public function analysisBeforeMTGetContribution_mmtEngine_callsSetAnalysis(): void
-    {
-        $mmt = $this->createMock(MMT::class);
-        $mmt->expects(self::once())
-            ->method('setAnalysis')
-            ->with(false);
-
-        $event = new AnalysisBeforeMTGetContributionEvent(
-            ['key' => 'val'],
-            $mmt,
-            null,
-        );
-
-        $this->airbnb->analysisBeforeMTGetContribution($event);
-    }
-
-    #[Test]
-    public function analysisBeforeMTGetContribution_nonMmtEngine_doesNotCallSetAnalysis(): void
-    {
-        $engine = new stdClass();
-
-        $event = new AnalysisBeforeMTGetContributionEvent(
-            ['key' => 'val'],
-            $engine,
-            null,
-        );
-
-        $this->airbnb->analysisBeforeMTGetContribution($event);
-
-        // No exception = pass; engine is not MMT so setAnalysis is never called
-        self::assertSame(['key' => 'val'], $event->getConfig());
     }
 
     // ---------------------------------------------------------------

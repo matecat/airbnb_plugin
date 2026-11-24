@@ -15,7 +15,6 @@ use Matecat\SubFiltering\Events\FromLayer0ToLayer1Event;
 use Matecat\SubFiltering\Filters\RubyOnRailsI18n;
 use Matecat\SubFiltering\Filters\SmartCounts;
 use Model\FeaturesBase\FeatureCodes;
-use Model\FeaturesBase\Hook\Event\Filter\AnalysisBeforeMTGetContributionEvent;
 use Model\FeaturesBase\Hook\Event\Filter\AppendFieldToAnalysisObjectEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CharacterLengthCountEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagMismatchEvent;
@@ -32,7 +31,6 @@ use Model\Users\UserStruct;
 use Plugins\Features\BaseFeature;
 use TypeError;
 use Utils\Contribution\SetContributionRequest;
-use Utils\Engines\MMT;
 use Utils\LQA\QA;
 
 
@@ -414,19 +412,6 @@ class Airbnb extends BaseFeature
         }
 
         $event->setErrorCode($errorCode);
-    }
-
-    public function analysisBeforeMTGetContribution(AnalysisBeforeMTGetContributionEvent $event): void
-    {
-        $engine = $event->getMtEngine();
-        $config = $event->getConfig();
-
-        if ($engine instanceof MMT) {
-            //tell to the MMT that this is the analysis phase ( override default configuration )
-            $engine->setAnalysis(false);
-        }
-
-        $event->setConfig($config);
     }
 
     /**
