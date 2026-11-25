@@ -18,6 +18,7 @@ use Model\FeaturesBase\Hook\Event\Filter\AppendFieldToAnalysisObjectEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CharacterLengthCountEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagMismatchEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagPositionsEvent;
+use Model\FeaturesBase\Hook\Event\Filter\ContentSecurityPolicySourcesEvent;
 use Model\FeaturesBase\Hook\Event\Filter\FilterContributionStructOnMTSetEvent;
 use Model\FeaturesBase\Hook\Event\Filter\FilterMyMemoryGetParametersEvent;
 use Model\FeaturesBase\Hook\Event\Filter\RewriteContributionContextsEvent;
@@ -39,7 +40,7 @@ class Airbnb extends BaseFeature
      */
     public static array $dependencies = [
         FeatureCodes::TRANSLATION_VERSIONS,
-        FeatureCodes::REVIEW_EXTENDED
+        FeatureCodes::SECOND_PASS_REVIEW
     ];
 
     public function appendFieldToAnalysisObject(AppendFieldToAnalysisObjectEvent $event): void
@@ -102,6 +103,15 @@ class Airbnb extends BaseFeature
         $segmentsList->isSpice = true;
 
         $event->setSegmentsList($segmentsList);
+    }
+
+    /**
+     * Airbnb serves the context screenshots from its own CDN. `default-src` covers both the image and the
+     * fetch that resolves a `.url` screenshot link, since the policy declares neither img-src nor connect-src.
+     */
+    public function contentSecurityPolicySources(ContentSecurityPolicySourcesEvent $event): void
+    {
+        $event->addSources('default-src', 'a0.muscache.com');
     }
 
     public function fromLayer0ToLayer1(FromLayer0ToLayer1Event $event): void
