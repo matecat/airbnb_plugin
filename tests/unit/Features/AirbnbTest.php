@@ -13,7 +13,6 @@ use Matecat\SubFiltering\Filters\SmartCounts;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\BasicFeatureStruct;
 use Model\FeaturesBase\Hook\Event\Filter\AppendFieldToAnalysisObjectEvent;
-use Model\FeaturesBase\Hook\Event\Filter\CharacterLengthCountEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagMismatchEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagPositionsEvent;
 use Model\FeaturesBase\Hook\Event\Filter\ContentSecurityPolicySourcesEvent;
@@ -140,34 +139,6 @@ class AirbnbTest extends AbstractTest
         $params = $event->getParameters();
         self::assertArrayNotHasKey('context_before', $params);
         self::assertSame('airbnb', $params['cid']);
-    }
-
-    // ---------------------------------------------------------------
-    // characterLengthCount
-    // ---------------------------------------------------------------
-
-    #[Test]
-    public function characterLengthCount_stringInput_returnsBaseLength(): void
-    {
-        $event = new CharacterLengthCountEvent('Hello');
-
-        $this->airbnb->characterLengthCount($event);
-
-        $result = $event->getFilterable();
-        self::assertIsArray($result);
-        self::assertSame(5, $result['baseLength']);
-        self::assertSame(0, $result['cjkMatches']);
-        self::assertSame(0, $result['emojiMatches']);
-    }
-
-    #[Test]
-    public function characterLengthCount_nonStringInput_leavesUnchanged(): void
-    {
-        $event = new CharacterLengthCountEvent(42);
-
-        $this->airbnb->characterLengthCount($event);
-
-        self::assertSame(42, $event->getFilterable());
     }
 
     // ---------------------------------------------------------------

@@ -15,7 +15,6 @@ use Matecat\SubFiltering\Filters\RubyOnRailsI18n;
 use Matecat\SubFiltering\Filters\SmartCounts;
 use Model\FeaturesBase\FeatureCodes;
 use Model\FeaturesBase\Hook\Event\Filter\AppendFieldToAnalysisObjectEvent;
-use Model\FeaturesBase\Hook\Event\Filter\CharacterLengthCountEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagMismatchEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagPositionsEvent;
 use Model\FeaturesBase\Hook\Event\Filter\ContentSecurityPolicySourcesEvent;
@@ -371,24 +370,6 @@ class Airbnb extends BaseFeature
         }
 
         $event->setErrorCode($errorCode);
-    }
-
-    /**
-     * Count CJK and emoji as 1 character, so mb_strlen is enough. ( baseLength )
-     *
-     */
-    public function characterLengthCount(CharacterLengthCountEvent $event): void
-    {
-        $string = $event->getFilterable();
-        if (!is_string($string)) {
-            return;
-        }
-
-        $event->setFilterable([
-            "baseLength" => mb_strlen($string),
-            "cjkMatches" => 0,
-            "emojiMatches" => 0,
-        ]);
     }
 
     /**
