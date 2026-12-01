@@ -12,15 +12,12 @@ use Matecat\SubFiltering\Filters\RubyOnRailsI18n;
 use Matecat\SubFiltering\Filters\SmartCounts;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\BasicFeatureStruct;
-use Model\FeaturesBase\Hook\Event\Filter\AnalysisBeforeMTGetContributionEvent;
 use Model\FeaturesBase\Hook\Event\Filter\AppendFieldToAnalysisObjectEvent;
-use Model\FeaturesBase\Hook\Event\Filter\CharacterLengthCountEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagMismatchEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagPositionsEvent;
 use Model\FeaturesBase\Hook\Event\Filter\ContentSecurityPolicySourcesEvent;
 use Model\FeaturesBase\Hook\Event\Filter\FilterContributionStructOnMTSetEvent;
 use Model\FeaturesBase\Hook\Event\Filter\FilterMyMemoryGetParametersEvent;
-use Model\FeaturesBase\Hook\Event\Filter\FilterRevisionChangeNotificationListEvent;
 use Model\FeaturesBase\Hook\Event\Filter\RewriteContributionContextsEvent;
 use Model\Jobs\JobStruct;
 use Model\ProjectCreation\ProjectStructure;
@@ -28,7 +25,6 @@ use Model\Segments\SegmentStruct;
 use PHPUnit\Framework\Attributes\Test;
 use stdClass;
 use Utils\Contribution\SetContributionRequest;
-use Utils\Engines\MMT;
 use Utils\LQA\QA;
 
 class AirbnbTest extends AbstractTest
@@ -41,7 +37,7 @@ class AirbnbTest extends AbstractTest
 
         $this->airbnb = new Airbnb(
             new BasicFeatureStruct(['feature_code' => Airbnb::FEATURE_CODE]),
-            config: ['revision_change_notification_recipients' => ['John,Doe,john@example.com']],
+            config: [],
         );
     }
 
@@ -143,105 +139,6 @@ class AirbnbTest extends AbstractTest
         $params = $event->getParameters();
         self::assertArrayNotHasKey('context_before', $params);
         self::assertSame('airbnb', $params['cid']);
-    }
-
-    // ---------------------------------------------------------------
-    // filterRevisionChangeNotificationList
-    // ---------------------------------------------------------------
-
-    #[Test]
-    public function filterRevisionChangeNotificationList_addsRecipientsFromConfig(): void
-    {
-        $event = new FilterRevisionChangeNotificationListEvent([]);
-
-        $this->airbnb->filterRevisionChangeNotificationList($event);
-
-        $emails = $event->getEmails();
-        self::assertCount(1, $emails);
-        self::assertSame('john@example.com', $emails[0]['recipient']->email);
-        self::assertSame('John', $emails[0]['recipient']->first_name);
-        self::assertSame('Doe', $emails[0]['recipient']->last_name);
-        self::assertFalse($emails[0]['isPreviousChangeAuthor']);
-    }
-
-    #[Test]
-    public function filterRevisionChangeNotificationList_noConfigKey_leavesListEmpty(): void
-    {
-        $airbnb = new Airbnb(
-            new BasicFeatureStruct(['feature_code' => Airbnb::FEATURE_CODE]),
-            config: [],
-        );
-
-        $event = new FilterRevisionChangeNotificationListEvent([]);
-        $airbnb->filterRevisionChangeNotificationList($event);
-
-        self::assertSame([], $event->getEmails());
-    }
-
-    // ---------------------------------------------------------------
-    // characterLengthCount
-    // ---------------------------------------------------------------
-
-    #[Test]
-    public function characterLengthCount_stringInput_returnsBaseLength(): void
-    {
-        $event = new CharacterLengthCountEvent('Hello');
-
-        $this->airbnb->characterLengthCount($event);
-
-        $result = $event->getFilterable();
-        self::assertIsArray($result);
-        self::assertSame(5, $result['baseLength']);
-        self::assertSame(0, $result['cjkMatches']);
-        self::assertSame(0, $result['emojiMatches']);
-    }
-
-    #[Test]
-    public function characterLengthCount_nonStringInput_leavesUnchanged(): void
-    {
-        $event = new CharacterLengthCountEvent(42);
-
-        $this->airbnb->characterLengthCount($event);
-
-        self::assertSame(42, $event->getFilterable());
-    }
-
-    // ---------------------------------------------------------------
-    // analysisBeforeMTGetContribution
-    // ---------------------------------------------------------------
-
-    #[Test]
-    public function analysisBeforeMTGetContribution_mmtEngine_callsSetAnalysis(): void
-    {
-        $mmt = $this->createMock(MMT::class);
-        $mmt->expects(self::once())
-            ->method('setAnalysis')
-            ->with(false);
-
-        $event = new AnalysisBeforeMTGetContributionEvent(
-            ['key' => 'val'],
-            $mmt,
-            null,
-        );
-
-        $this->airbnb->analysisBeforeMTGetContribution($event);
-    }
-
-    #[Test]
-    public function analysisBeforeMTGetContribution_nonMmtEngine_doesNotCallSetAnalysis(): void
-    {
-        $engine = new stdClass();
-
-        $event = new AnalysisBeforeMTGetContributionEvent(
-            ['key' => 'val'],
-            $engine,
-            null,
-        );
-
-        $this->airbnb->analysisBeforeMTGetContribution($event);
-
-        // No exception = pass; engine is not MMT so setAnalysis is never called
-        self::assertSame(['key' => 'val'], $event->getConfig());
     }
 
     // ---------------------------------------------------------------

@@ -4,11 +4,9 @@ import {isUndefined, forOwn} from 'lodash'
 import SegmentActions from '../../../../../public/js/actions/SegmentActions'
 import SegmentStore from '../../../../../public/js/stores/SegmentStore'
 import SegmentUtils from '../../../../../public/js/utils/segmentUtils'
-import { CHARS_SIZE_COUNTER_TYPES } from '../../../../../public/js/utils/charsSizeCounterUtil'
 import globalFunctions from '../../../../../public/js/globalFunctions'
 import segmentNotes from '../../../../../public/js/components/segments/segmentNotes'
 import catToolInterface from '../../../../../public/js/pages/CatToolInterface'
-// Override characters size mapping
 
 const AIRBNB_FEATURE = 'airbnb'
 
@@ -416,9 +414,6 @@ const init = () => {
     const hasOrginalNotes = originalSegmentHasNote(segment)
     return hasOrginalNotes || segment.segment?.indexOf('"base64:fHx8fA=="') > -1
   }
-
-  catToolInterface.getCharacterCounterMode = () =>
-    CHARS_SIZE_COUNTER_TYPES.EXCLUDE_CJK
 }
 document.addEventListener('DOMContentLoaded', function () {
   if (config.project_plugins.indexOf(AIRBNB_FEATURE) > -1) init()
