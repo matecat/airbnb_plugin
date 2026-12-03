@@ -1,5 +1,4 @@
 import React from 'react'
-import $ from 'jquery'
 import {isUndefined, forOwn} from 'lodash'
 import SegmentActions from '../../../../../public/js/actions/SegmentActions'
 import SegmentStore from '../../../../../public/js/stores/SegmentStore'
@@ -20,12 +19,11 @@ const init = () => {
   }
   const getSegmentId = function (segment) {
     if (typeof segment == 'undefined') return false
-    if (segment.el) {
-      return segment.el.attr('id').replace('segment-', '')
-    }
     try {
-      segment = segment.closest('section')
-      return $(segment).attr('id').replace('segment-', '')
+      return segment
+        .closest('section')
+        .getAttribute('id')
+        .replace('segment-', '')
     } catch (e) {
       return false
     }
@@ -62,13 +60,14 @@ const init = () => {
     return ''
   }
   globalFunctions.getIdBefore = function (segmentId) {
-    var segment = $('#segment-' + segmentId)
-    var originalId = segment.attr('data-split-original-id')
+    var segment = document.getElementById('segment-' + segmentId)
+    if (!segment) return null
+    var originalId = segment.getAttribute('data-split-original-id')
     var segmentBefore = (function findBefore(segment) {
-      var before = segment.prev()
-      if (before.length === 0) {
+      var before = segment.previousElementSibling
+      if (!before) {
         return undefined
-      } else if (before.attr('data-split-original-id') !== originalId) {
+      } else if (before.getAttribute('data-split-original-id') !== originalId) {
         return before
       } else {
         return findBefore(before)
@@ -82,13 +81,14 @@ const init = () => {
     return segmentBeforeId
   }
   globalFunctions.getIdAfter = function (segmentId) {
-    var segment = $('#segment-' + segmentId)
-    var originalId = segment.attr('data-split-original-id')
+    var segment = document.getElementById('segment-' + segmentId)
+    if (!segment) return null
+    var originalId = segment.getAttribute('data-split-original-id')
     var segmentAfter = (function findAfter(segment) {
-      var after = segment.next()
-      if (after.length === 0) {
+      var after = segment.nextElementSibling
+      if (!after) {
         return undefined
-      } else if (after.attr('data-split-original-id') !== originalId) {
+      } else if (after.getAttribute('data-split-original-id') !== originalId) {
         return after
       } else {
         return findAfter(after)
