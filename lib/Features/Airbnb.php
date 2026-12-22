@@ -10,7 +10,7 @@ namespace Features;
 
 use Exception;
 use Features\Airbnb\Utils\SmartCount\Pluralization;
-use Klein\Klein;
+use Matecat\Jagua\Router;
 use Matecat\SubFiltering\Events\FromLayer0ToLayer1Event;
 use Matecat\SubFiltering\Filters\RubyOnRailsI18n;
 use Matecat\SubFiltering\Filters\SmartCounts;
@@ -48,7 +48,7 @@ class Airbnb extends BaseFeature
         FeatureCodes::SECOND_PASS_REVIEW
     ];
 
-    public static function loadRoutes(Klein $klein): void
+    public static function loadRoutes(Router $router): void
     {
     }
 
